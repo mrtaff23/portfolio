@@ -547,8 +547,8 @@ const Footer = () => {
       <p>© {new Date().getFullYear()} Arnold Dogmo. Alle Rechte vorbehalten.</p>
       <div className="flex items-center gap-6 mt-4 md:mt-0">
         <a href="mailto:teudogmo@gmail.com" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>Email</a>
-        <a href="https://github.com/teudogmo" target="_blank" rel="noreferrer" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>GitHub</a>
-        <a href="#" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>LinkedIn</a>
+        <a href="https://github.com/mrtaff23" target="_blank" rel="noreferrer" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>GitHub</a>
+        <a href="https:/www.linkedin.com/in/arnolddogmo" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>LinkedIn</a>
       </div>
     </footer>
   );
