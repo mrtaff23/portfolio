@@ -1,13 +1,7 @@
 import React, { useEffect, useRef, useState, createContext, useContext } from 'react';
+import { PROFILE, EXPERIENCE, VOLUNTEERING, EDUCATION, PROJECTS, SKILLS, LANGUAGES, INTERESTS } from './data';
 
 const AppContext = createContext();
-
-const SearchIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8"></circle>
-    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-  </svg>
-);
 
 const MoonIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -301,86 +295,156 @@ const InteractiveGrid = () => {
   );
 };
 
+const ArrowIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+);
+
+const PAGES = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'Über mich' },
+  { id: 'projects', label: 'Projekte' },
+  { id: 'skills', label: 'Skills' },
+];
+
+// Small helpers that read the theme from context
+const useTheme = () => {
+  const { isDark } = useContext(AppContext);
+  return {
+    isDark,
+    heading: isDark ? 'text-white' : 'text-gray-900',
+    muted: isDark ? 'text-neutral-400' : 'text-gray-600',
+    faint: isDark ? 'text-neutral-500' : 'text-gray-400',
+    accent: isDark ? 'text-teal-400' : 'text-teal-600',
+    card: isDark ? 'border-white/5 bg-[#141414]' : 'border-gray-200 bg-white shadow-sm',
+    chip: isDark ? 'bg-white/5 text-neutral-300 border-white/10' : 'bg-gray-100 text-gray-600 border-gray-200',
+  };
+};
+
+const SectionHeading = ({ eyebrow, children }) => {
+  const t = useTheme();
+  return (
+    <div className="mb-10">
+      {eyebrow && <div className={`text-xs font-mono uppercase tracking-widest mb-3 ${t.accent}`}>{eyebrow}</div>}
+      <h2 className={`text-3xl md:text-4xl font-serif ${t.heading}`}>{children}</h2>
+    </div>
+  );
+};
+
+const Bullets = ({ points }) => {
+  const t = useTheme();
+  return (
+    <ul className={`space-y-2 text-sm leading-relaxed ${t.muted}`}>
+      {points.map((p, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="mt-2 w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+          <span>{p}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const Chip = ({ children }) => {
+  const t = useTheme();
+  return <span className={`text-xs px-2.5 py-1 rounded-md border ${t.chip}`}>{children}</span>;
+};
+
 const Navbar = () => {
   const { isDark, toggleTheme, currentPage, setCurrentPage } = useContext(AppContext);
-  
-  const navItemClass = (page) => `transition-colors cursor-pointer ${
-    currentPage === page 
-      ? (isDark ? 'text-white font-semibold' : 'text-gray-900 font-semibold') 
+
+  const navItemClass = (page) => `transition-colors cursor-pointer whitespace-nowrap ${
+    currentPage === page
+      ? (isDark ? 'text-white font-semibold' : 'text-gray-900 font-semibold')
       : (isDark ? 'text-neutral-400 hover:text-white' : 'text-gray-500 hover:text-gray-900')
   }`;
 
+  const links = PAGES.map((p) => (
+    <button key={p.id} onClick={() => setCurrentPage(p.id)} className={navItemClass(p.id)}>{p.label}</button>
+  ));
+
   return (
-    <nav className="px-8 py-6 flex items-center justify-between sticky top-0 z-50 backdrop-blur-md bg-transparent">
-      {/* Logo */}
-      <div 
-        onClick={() => setCurrentPage('home')}
-        className={`font-serif text-2xl font-bold tracking-tighter cursor-pointer ${isDark ? 'text-white' : 'text-gray-900'}`}
-      >
-        AD<span className="text-teal-500">.</span>
-      </div>
-      
-      {/* Links */}
-      <div className="hidden md:flex items-center gap-8 text-sm font-medium">
-        <span onClick={() => setCurrentPage('home')} className={navItemClass('home')}>Home</span>
-        <span onClick={() => setCurrentPage('about')} className={navItemClass('about')}>About Me</span>
-        <span onClick={() => setCurrentPage('projects')} className={navItemClass('projects')}>Projects</span>
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center gap-4">
-        {/* Search Mockup */}
-        <button className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm transition-colors ${isDark ? 'border-white/10 text-neutral-400 hover:bg-white/5 hover:text-white' : 'border-gray-300 text-gray-500 hover:bg-gray-100 hover:text-gray-900'}`}>
-          <SearchIcon size={14} />
-          <span>Search</span>
-          <span className={`ml-2 px-1.5 py-0.5 rounded text-[10px] border ${isDark ? 'border-white/20 bg-white/5' : 'border-gray-300 bg-gray-200'}`}>Ctrl K</span>
-        </button>
-
-        {/* Theme Toggle Button */}
-        <button 
-          onClick={toggleTheme}
-          className={`p-2 rounded-md border transition-all ${isDark ? 'border-white/10 text-neutral-400 hover:bg-white/5 hover:text-white' : 'border-gray-300 text-gray-500 hover:bg-gray-100 hover:text-gray-900'}`}
-          aria-label="Toggle Theme"
+    <nav className={`px-6 md:px-8 py-5 sticky top-0 z-50 backdrop-blur-md ${isDark ? 'bg-[#0a0a0a]/70' : 'bg-gray-50/70'}`}>
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => setCurrentPage('home')}
+          className={`font-serif text-2xl font-bold tracking-tighter ${isDark ? 'text-white' : 'text-gray-900'}`}
         >
-          {isDark ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+          AD<span className="text-teal-500">.</span>
         </button>
+
+        <div className="hidden md:flex items-center gap-8 text-sm font-medium">{links}</div>
+
+        <div className="flex items-center gap-3">
+          <a
+            href={`mailto:${PROFILE.email}`}
+            className={`hidden sm:inline-flex px-4 py-1.5 rounded-lg border text-sm font-medium transition-colors ${isDark ? 'border-white/10 text-neutral-300 hover:bg-white/5 hover:text-white' : 'border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}
+          >
+            Kontakt
+          </a>
+          <button
+            onClick={toggleTheme}
+            className={`p-2 rounded-md border transition-all ${isDark ? 'border-white/10 text-neutral-400 hover:bg-white/5 hover:text-white' : 'border-gray-300 text-gray-500 hover:bg-gray-100 hover:text-gray-900'}`}
+            aria-label="Farbschema wechseln"
+          >
+            {isDark ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+          </button>
+        </div>
       </div>
+      {/* Mobile navigation */}
+      <div className="md:hidden flex gap-6 text-sm font-medium mt-4 overflow-x-auto">{links}</div>
     </nav>
   );
 };
 
 const Hero = () => {
   const { isDark, setCurrentPage } = useContext(AppContext);
-  
+  const t = useTheme();
+
   return (
-    <section className="px-8 pt-20 pb-16 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-      <div className="flex flex-col items-start gap-6">
-        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-sm font-medium ${isDark ? 'border-teal-500/30 bg-teal-500/10 text-teal-400' : 'border-teal-600/30 bg-teal-50 text-teal-700'}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-teal-400' : 'bg-teal-600'}`}></span>
-          Software, Data & Business
+    <section className="px-6 md:px-8 pt-12 md:pt-20 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="lg:col-span-7 flex flex-col items-start gap-6">
+        <div className="flex flex-wrap gap-2">
+          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-sm font-medium ${isDark ? 'border-teal-500/30 bg-teal-500/10 text-teal-400' : 'border-teal-600/30 bg-teal-50 text-teal-700'}`}>
+            <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDark ? 'bg-teal-400' : 'bg-teal-600'}`}></span>
+            Offen für eine Bachelorarbeit
+          </div>
+          <div className={`inline-flex items-center px-3 py-1 rounded-full border text-sm ${isDark ? 'border-white/10 text-neutral-400' : 'border-gray-300 text-gray-500'}`}>
+            Software, Data & Business
+          </div>
         </div>
-        
-        <h1 className={`text-5xl lg:text-7xl font-serif leading-[1.1] tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>
+
+        <h1 className={`text-5xl lg:text-7xl font-serif leading-[1.1] tracking-tight ${t.heading}`}>
           Ich entwickle <span className="text-teal-500 italic">digitale Lösungen</span> an der Schnittstelle von IT & Business.
         </h1>
-        
-        <p className={`text-lg max-w-xl leading-relaxed ${isDark ? 'text-neutral-400' : 'text-gray-600'}`}>
-          Wirtschaftsinformatik-Student mit Hands-on Erfahrung in Softwareentwicklung, Datenanalyse und Prozessautomatisierung. Ich baue Full-Stack Apps, ML-Pipelines und ERP-Lösungen, die messbar funktionieren.
+
+        <p className={`text-lg max-w-xl leading-relaxed ${t.muted}`}>
+          Ich bin {PROFILE.name}, Wirtschaftsinformatik-Student an der Hochschule Worms und Intern bei John Deere.
+          Ich baue ML-Pipelines, KI-Agenten und Apps, die echten wirtschaftlichen Mehrwert bieten. Mein Ziel: <span className={t.heading}>ML Engineer</span>.
         </p>
-        
-        <div className="flex flex-wrap items-center gap-4 pt-4">
+
+        <div className="flex flex-wrap items-center gap-4 pt-2">
           <button onClick={() => setCurrentPage('projects')} className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 ${isDark ? 'bg-white text-black hover:bg-gray-200' : 'bg-gray-900 text-white hover:bg-gray-800'}`}>
-            Projekte ansehen
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            Projekte ansehen <ArrowIcon />
           </button>
-          <a href="https://github.com/teudogmo" target="_blank" rel="noreferrer" className={`px-6 py-3 rounded-lg border font-medium transition-colors flex items-center gap-2 ${isDark ? 'border-white/20 text-white hover:bg-white/5' : 'border-gray-300 text-gray-900 hover:bg-gray-50'}`}>
-            GitHub Profil
+          <button onClick={() => setCurrentPage('about')} className={`px-6 py-3 rounded-lg border font-medium transition-colors ${isDark ? 'border-white/20 text-white hover:bg-white/5' : 'border-gray-300 text-gray-900 hover:bg-gray-100'}`}>
+            Lebenslauf
+          </button>
+          <a href={PROFILE.github} target="_blank" rel="noreferrer" className={`px-2 py-3 font-medium transition-colors ${isDark ? 'text-neutral-400 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>
+            GitHub ↗
           </a>
         </div>
       </div>
-      
-      <div className="w-full relative">
-         <InteractiveGrid />
+
+      <div className="lg:col-span-5 relative">
+        <div className={`relative rounded-2xl overflow-hidden border aspect-[4/5] ${isDark ? 'border-white/10' : 'border-gray-200'} shadow-2xl`}>
+          <img src={PROFILE.portrait} alt={`Porträt von ${PROFILE.name}`} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+            <div className="text-xs font-mono uppercase tracking-widest text-teal-300 mb-1">Aktuell</div>
+            <div className="font-serif text-xl">IT & Automation Intern</div>
+            <div className="text-sm text-white/80">John Deere · Smart Connected Factory</div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -391,85 +455,189 @@ const StatsCard = ({ label, value, subtitle }) => {
   return (
     <div className={`p-6 rounded-2xl border flex flex-col gap-2 transition-colors ${isDark ? 'border-white/5 bg-[#1a1a1a] hover:border-white/10' : 'border-gray-200 bg-white shadow-sm hover:border-gray-300'}`}>
       <div className={`text-xs font-semibold tracking-widest uppercase ${isDark ? 'text-neutral-500' : 'text-gray-400'}`}>{label}</div>
-      <div className={`text-4xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>{value}</div>
+      <div className={`text-3xl md:text-4xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>{value}</div>
       <div className={`text-sm ${isDark ? 'text-neutral-400' : 'text-gray-500'}`}>{subtitle}</div>
     </div>
   );
 };
 
 const Stats = () => (
-  <section className="px-8 pb-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
-    <StatsCard label="Projekte" value="6+" subtitle="Full-Stack, Data & Mobile" />
-    <StatsCard label="Tech-Stack" value="Breit" subtitle="Python, Flutter, React, SQL" />
-    <StatsCard label="Status" value="B.Sc." subtitle="Wirtschaftsinformatik" />
-    <StatsCard label="Fokus" value="Lösungen" subtitle="die messbar funktionieren" />
+  <section className="px-6 md:px-8 pb-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <StatsCard label="Projekte" value={PROJECTS.length} subtitle="KI, Data, Mobile & Web" />
+    <StatsCard label="Praxis" value="John Deere" subtitle="2 Rollen seit März 2026" />
+    <StatsCard label="Sprachen" value="3 × C1" subtitle="Deutsch, Englisch, Französisch" />
+    <StatsCard label="Ziel" value="ML Engineer" subtitle="LLMs & Agentic AI" />
   </section>
 );
 
-const AboutMe = () => {
-  const { isDark } = useContext(AppContext);
-  
+const FeaturedProjects = () => {
+  const { setCurrentPage } = useContext(AppContext);
+  const t = useTheme();
   return (
-    <section className="px-8 py-16">
-      <div className="flex items-center justify-between mb-16">
-        <h2 className={`text-3xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>About Me</h2>
+    <section className="px-6 md:px-8 pb-20">
+      <div className="flex items-end justify-between gap-4 mb-8">
+        <SectionHeading eyebrow="Auswahl">Aktuelle Projekte</SectionHeading>
+        <button onClick={() => setCurrentPage('projects')} className={`mb-10 text-sm flex items-center gap-1 shrink-0 ${t.accent}`}>
+          Alle Projekte <ArrowIcon size={14} />
+        </button>
       </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-        {/* Linke Seite: Foto & Kurzprofil */}
-        <div className="lg:col-span-4 flex flex-col items-center lg:items-start gap-6 text-center lg:text-left">
-          <div className={`relative w-48 h-48 rounded-full overflow-hidden border-4 ${isDark ? 'border-white/10' : 'border-gray-200'} shadow-xl`}>
-            {/* Bild-Platzhalter */}
-            <img 
-              src="https://ui-avatars.com/api/?name=Arnold+Dogmo&background=0D8ABC&color=fff&size=512" 
-              alt="Arnold Dogmo" 
-              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-            />
+      <div className="grid md:grid-cols-3 gap-4">
+        {PROJECTS.slice(0, 3).map((p) => (
+          <button key={p.title} onClick={() => setCurrentPage('projects')} className={`text-left flex flex-col justify-start p-6 rounded-2xl border transition-colors group ${t.card} ${t.isDark ? 'hover:border-teal-500/40' : 'hover:border-teal-600/40'}`}>
+            <div className={`text-xs font-mono uppercase tracking-widest mb-3 ${t.faint}`}>{p.category}</div>
+            <h3 className={`text-xl font-serif mb-2 transition-colors ${t.heading} group-hover:text-teal-500`}>{p.title}</h3>
+            <p className={`text-sm leading-relaxed ${t.muted}`}>{p.description}</p>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const Playground = () => {
+  const t = useTheme();
+  return (
+    <section className="px-6 md:px-8 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div className="lg:col-span-4">
+        <SectionHeading eyebrow="Kleines Experiment">Zerreiß das Netz</SectionHeading>
+        <p className={`leading-relaxed ${t.muted}`}>
+          Eine Stoffsimulation, die ich mit Verlet-Integration auf einem Canvas gebaut habe. Halte die Maus gedrückt
+          (oder wische auf dem Handy) und zieh durch das Netz – dahinter wartet ein Zitat.
+        </p>
+      </div>
+      <div className="lg:col-span-8">
+        <InteractiveGrid />
+      </div>
+    </section>
+  );
+};
+
+const ContactCta = () => {
+  const t = useTheme();
+  return (
+    <section className="px-6 md:px-8 pb-20">
+      <div className={`rounded-2xl border p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6 ${t.card}`}>
+        <div>
+          <h2 className={`text-2xl md:text-3xl font-serif mb-2 ${t.heading}`}>Suchen Sie einen Partner für eine Abschlussarbeit?</h2>
+          <p className={t.muted}>Ich freue mich über Themen rund um KI, Machine Learning und Prozessautomatisierung.</p>
+        </div>
+        <a href={`mailto:${PROFILE.email}`} className="shrink-0 px-6 py-3 rounded-lg font-medium bg-teal-500 text-black hover:bg-teal-400 transition-colors inline-flex items-center gap-2">
+          Kontakt aufnehmen <ArrowIcon />
+        </a>
+      </div>
+    </section>
+  );
+};
+
+const TimelineItem = ({ period, title, org, points, dot = 'bg-teal-500' }) => {
+  const t = useTheme();
+  return (
+    <div className="mb-10 last:mb-0 relative group">
+      <span className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full ${dot} border-4 transition-transform group-hover:scale-125 ${t.isDark ? 'border-[#0a0a0a]' : 'border-gray-50'}`}></span>
+      <div className={`text-xs font-mono mb-2 ${t.faint}`}>{period}</div>
+      <h4 className={`text-xl font-serif ${t.heading}`}>{title}</h4>
+      <p className={`text-sm font-medium mb-3 ${t.accent}`}>{org}</p>
+      <Bullets points={points} />
+    </div>
+  );
+};
+
+const Timeline = ({ children }) => {
+  const { isDark } = useContext(AppContext);
+  return <div className={`relative border-l-2 pl-8 ml-2 ${isDark ? 'border-teal-500/30' : 'border-teal-600/30'}`}>{children}</div>;
+};
+
+const AboutMe = () => {
+  const t = useTheme();
+
+  return (
+    <section className="px-6 md:px-8 py-10 md:py-16 space-y-20">
+      {/* Banner */}
+      <div className={`relative rounded-2xl overflow-hidden border aspect-[16/9] md:aspect-[21/9] ${t.isDark ? 'border-white/10' : 'border-gray-200'}`}>
+        <img src={PROFILE.lounge} alt={PROFILE.name} className="w-full h-full object-cover object-[50%_60%]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="absolute bottom-0 left-0 p-6 md:p-10 text-white">
+          <div className="text-xs font-mono uppercase tracking-widest text-teal-300 mb-2">Über mich</div>
+          <h1 className="text-3xl md:text-5xl font-serif">{PROFILE.name}</h1>
+          <p className="text-white/80 mt-1">{PROFILE.role}</p>
+        </div>
+      </div>
+
+      {/* Profile */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="lg:col-span-7 space-y-4">
+          <SectionHeading eyebrow="Kurzprofil">Analytisch, praxisnah, KI-begeistert.</SectionHeading>
+          <p className={`text-lg leading-relaxed ${t.muted}`}>{PROFILE.summary}</p>
+          <p className={`text-lg leading-relaxed ${t.muted}`}>{PROFILE.goal}</p>
+        </div>
+        <div className={`lg:col-span-5 rounded-2xl border p-6 space-y-5 self-start ${t.card}`}>
+          <div>
+            <div className={`text-xs font-mono uppercase tracking-widest mb-1 ${t.faint}`}>Standort</div>
+            <div className={t.heading}>{PROFILE.location}</div>
           </div>
           <div>
-            <h3 className={`text-2xl font-serif font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Arnold Dogmo</h3>
-            <p className={`text-sm font-mono mt-1 ${isDark ? 'text-teal-400' : 'text-teal-600'}`}>Wirtschaftsinformatik & Data Science</p>
+            <div className={`text-xs font-mono uppercase tracking-widest mb-1 ${t.faint}`}>E-Mail</div>
+            <a href={`mailto:${PROFILE.email}`} className={`${t.accent} hover:underline break-all`}>{PROFILE.email}</a>
           </div>
-          <p className={`leading-relaxed text-sm ${isDark ? 'text-neutral-400' : 'text-gray-600'}`}>
-            Analytisch denkender Student mit fundierter praktischer Erfahrung in der Einführung von ERP-Systemen und Prozessautomatisierung. 
-            Mein Ziel: Data/ML Engineer. Ich verbinde komplexe betriebswirtschaftliche Logiken mit starken Programmierkenntnissen, um digitale Prozesse aktiv mitzugestalten.
-          </p>
+          <div>
+            <div className={`text-xs font-mono uppercase tracking-widest mb-2 ${t.faint}`}>Sprachen</div>
+            <div className="flex flex-wrap gap-2">
+              {LANGUAGES.map((l) => (
+                <span key={l.name} className={`text-sm px-3 py-1 rounded-full border ${t.chip}`}>
+                  {l.name} <span className={`font-semibold ${t.accent}`}>{l.level}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-4 pt-2">
+            <a href={PROFILE.github} target="_blank" rel="noreferrer" className={`text-sm ${t.muted} hover:text-teal-500`}>GitHub ↗</a>
+            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className={`text-sm ${t.muted} hover:text-teal-500`}>LinkedIn ↗</a>
+          </div>
         </div>
+      </div>
 
-        {/* Rechte Seite: Timeline / Stationen aus Lebenslauf */}
-        <div className="lg:col-span-8 flex flex-col gap-10">
-          <div className={`relative border-l-2 pl-8 ml-4 ${isDark ? 'border-teal-500/30' : 'border-teal-600/30'}`}>
-            
-            <div className="mb-10 relative group">
-              <span className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-teal-500 border-4 transition-transform group-hover:scale-125 ${isDark ? 'border-[#0a0a0a]' : 'border-gray-50'}`}></span>
-              <div className={`text-xs font-mono mb-2 ${isDark ? 'text-neutral-500' : 'text-gray-400'}`}>Aktuell</div>
-              <h4 className={`text-xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>IT Business Analyst Intern - HR Digitalization</h4>
-              <p className={`text-sm font-medium mb-3 ${isDark ? 'text-teal-400' : 'text-teal-600'}`}>John Deere</p>
-              <p className={`text-sm leading-relaxed ${isDark ? 'text-neutral-400' : 'text-gray-600'}`}>
-                Begleitung des System-Rollouts von UKG Pro. Aufbau digitaler Lösungen (Agentic AI, Dashboards, Automation, Sharepoint) und Requirement Engineering. Unterstützung bei Mitarbeiterschulungen und Wissenstransfer.
-              </p>
+      {/* Experience */}
+      <div>
+        <SectionHeading eyebrow="Berufserfahrung">Praktische Tätigkeiten</SectionHeading>
+        <Timeline>
+          {EXPERIENCE.map((e, i) => (
+            <TimelineItem key={e.title} {...e} dot={i < 2 ? 'bg-teal-500' : 'bg-teal-500/60'} />
+          ))}
+        </Timeline>
+      </div>
+
+      {/* Education */}
+      <div>
+        <SectionHeading eyebrow="Bildung">Studium & Schule</SectionHeading>
+        <div className="grid md:grid-cols-3 gap-4">
+          {EDUCATION.map((e) => (
+            <div key={e.school} className={`rounded-2xl border p-6 ${t.card}`}>
+              <div className={`text-xs font-mono mb-2 ${t.faint}`}>{e.period}</div>
+              <h3 className={`text-xl font-serif ${t.heading}`}>{e.degree}</h3>
+              <p className={`text-sm font-medium mb-4 ${t.accent}`}>{e.school}</p>
+              <div className={`text-xs uppercase tracking-widest mb-2 ${t.faint}`}>Relevante Kurse</div>
+              <div className="flex flex-wrap gap-1.5">
+                {e.courses.map((c) => <Chip key={c}>{c}</Chip>)}
+              </div>
             </div>
+          ))}
+        </div>
+      </div>
 
-            <div className="mb-10 relative group">
-              <span className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-teal-500/60 border-4 transition-transform group-hover:scale-125 ${isDark ? 'border-[#0a0a0a]' : 'border-gray-50'}`}></span>
-              <div className={`text-xs font-mono mb-2 ${isDark ? 'text-neutral-500' : 'text-gray-400'}`}>Aktuell</div>
-              <h4 className={`text-xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>Wissenschaftliche Hilfskraft</h4>
-              <p className={`text-sm font-medium mb-3 ${isDark ? 'text-teal-400' : 'text-teal-600'}`}>Startup-Center, Hochschule Worms</p>
-              <p className={`text-sm leading-relaxed ${isDark ? 'text-neutral-400' : 'text-gray-600'}`}>
-                Pflege und Weiterentwicklung digitaler Ressourcen für studentische Gründungsprojekte. Technischer Support und Datenmanagement im hochschulinternen CRM. Visualisierung von Business Model Canvas für Startups.
-              </p>
-            </div>
-
-            <div className="relative group">
-              <span className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-teal-500/30 border-4 transition-transform group-hover:scale-125 ${isDark ? 'border-[#0a0a0a]' : 'border-gray-50'}`}></span>
-              <div className={`text-xs font-mono mb-2 ${isDark ? 'text-neutral-500' : 'text-gray-400'}`}>Ehrenamt</div>
-              <h4 className={`text-xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>Event-Koordinator</h4>
-              <p className={`text-sm font-medium mb-3 ${isDark ? 'text-teal-400' : 'text-teal-600'}`}>Hult Prize Foundation</p>
-              <p className={`text-sm leading-relaxed ${isDark ? 'text-neutral-400' : 'text-gray-600'}`}>
-                Organisation und Begleitung von Workshops zu digitaler Bildung, "AI for Business", UX und agilen Methoden. Förderung von Diversity und Innovation in der Tech-Community.
-              </p>
-            </div>
-
+      {/* Volunteering & Interests */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div>
+          <SectionHeading eyebrow="Engagement">Ehrenamtliche Tätigkeiten</SectionHeading>
+          <Timeline>
+            {VOLUNTEERING.map((v) => (
+              <TimelineItem key={v.title} period="Ehrenamt" {...v} dot="bg-teal-500/40" />
+            ))}
+          </Timeline>
+        </div>
+        <div>
+          <SectionHeading eyebrow="Persönlich">Interessen & Hobbys</SectionHeading>
+          <div className={`rounded-2xl border p-6 ${t.card}`}>
+            <Bullets points={INTERESTS} />
           </div>
         </div>
       </div>
@@ -477,64 +645,107 @@ const AboutMe = () => {
   );
 };
 
-const ProjectCard = ({ title, tags, description, link }) => {
-  const { isDark } = useContext(AppContext);
+const ProjectCard = ({ project, isOpen, onToggle }) => {
+  const t = useTheme();
   return (
-    <div className={`group border-t py-10 flex flex-col md:flex-row gap-8 items-start justify-between transition-colors -mx-8 px-8 cursor-pointer ${isDark ? 'border-white/10 hover:bg-white/[0.02]' : 'border-gray-200 hover:bg-gray-50'}`}>
-      <div className="w-full md:w-1/3 flex flex-col gap-4">
-        <h3 className={`text-2xl font-serif transition-colors ${isDark ? 'text-white group-hover:text-teal-400' : 'text-gray-900 group-hover:text-teal-600'}`}>{title}</h3>
-        <div className="flex flex-wrap gap-2">
-          {tags.map((tag, i) => (
-            <span key={i} className={`text-xs px-2.5 py-1 rounded-md border ${isDark ? 'bg-white/5 text-neutral-300 border-white/10' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
-              {tag}
-            </span>
-          ))}
+    <div className={`border-t transition-colors -mx-6 md:-mx-8 px-6 md:px-8 ${t.isDark ? 'border-white/10 hover:bg-white/[0.02]' : 'border-gray-200 hover:bg-gray-50'}`}>
+      <button onClick={onToggle} aria-expanded={isOpen} className="group w-full text-left py-10 flex flex-col md:flex-row gap-6 md:gap-8 items-start justify-between">
+        <div className="w-full md:w-1/3 flex flex-col gap-3">
+          <div className={`text-xs font-mono uppercase tracking-widest ${t.faint}`}>{project.category} · {project.type}</div>
+          <h3 className={`text-2xl font-serif transition-colors ${t.heading} ${t.isDark ? 'group-hover:text-teal-400' : 'group-hover:text-teal-600'}`}>{project.title}</h3>
+          <div className="flex flex-wrap gap-2">
+            {project.tags.map((tag) => <Chip key={tag}>{tag}</Chip>)}
+          </div>
         </div>
-      </div>
-      <div className="w-full md:w-1/2 flex flex-col items-start gap-4">
-        <p className={`leading-relaxed ${isDark ? 'text-neutral-400' : 'text-gray-600'}`}>
-          {description}
-        </p>
-        {link && (
-          <span className={`text-sm font-medium flex items-center gap-1 group-hover:gap-2 transition-all ${isDark ? 'text-teal-400' : 'text-teal-600'}`}>
-            Details ansehen <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        <div className="w-full md:w-1/2 flex flex-col items-start gap-4">
+          <p className={`leading-relaxed ${t.muted}`}>{project.description}</p>
+          <span className={`text-sm font-medium flex items-center gap-1 group-hover:gap-2 transition-all ${t.accent}`}>
+            {isOpen ? 'Weniger anzeigen' : 'Mein Beitrag'}
+            <span className={`transition-transform ${isOpen ? 'rotate-90' : ''}`}><ArrowIcon size={14} /></span>
           </span>
-        )}
-      </div>
+        </div>
+      </button>
+
+      {isOpen && (
+        <div className="pb-10 md:ml-auto md:w-1/2 space-y-4">
+          <Bullets points={project.contributions} />
+          {project.badge && (
+            <div className={`inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-full border ${t.isDark ? 'border-teal-500/30 bg-teal-500/10 text-teal-300' : 'border-teal-600/30 bg-teal-50 text-teal-700'}`}>
+              🏅 {project.badge}
+            </div>
+          )}
+          {project.link && (
+            <div>
+              <a href={project.link.url} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border transition-colors ${t.isDark ? 'border-white/20 text-white hover:bg-white/5' : 'border-gray-300 text-gray-900 hover:bg-gray-100'}`}>
+                {project.link.label} ↗
+              </a>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
 
 const Projects = () => {
-  const { isDark } = useContext(AppContext);
+  const [open, setOpen] = useState(0);
+  const [filter, setFilter] = useState('Alle');
+  const t = useTheme();
+  const categories = ['Alle', ...new Set(PROJECTS.map((p) => p.category))];
+  const visible = filter === 'Alle' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+
   return (
-    <section className="px-8 py-16">
-      <div className="flex items-center justify-between mb-12">
-        <h2 className={`text-3xl font-serif ${isDark ? 'text-white' : 'text-gray-900'}`}>Ausgewählte Projekte</h2>
-        <a href="#" className={`text-sm transition-colors flex items-center gap-1 ${isDark ? 'text-teal-400 hover:text-teal-300' : 'text-teal-600 hover:text-teal-700'}`}>
-          Alle Projekte <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-        </a>
+    <section className="px-6 md:px-8 py-10 md:py-16">
+      <SectionHeading eyebrow={`${PROJECTS.length} Projekte`}>Projekte</SectionHeading>
+      <div className="flex flex-wrap gap-2 mb-10">
+        {categories.map((c) => (
+          <button
+            key={c}
+            onClick={() => { setFilter(c); setOpen(null); }}
+            className={`px-4 py-1.5 rounded-full border text-sm transition-colors ${
+              filter === c
+                ? 'bg-teal-500 border-teal-500 text-black font-medium'
+                : t.isDark ? 'border-white/10 text-neutral-400 hover:text-white' : 'border-gray-300 text-gray-500 hover:text-gray-900'
+            }`}
+          >
+            {c}
+          </button>
+        ))}
       </div>
-      
       <div className="flex flex-col">
-        <ProjectCard 
-          title="AI Underwriting Assistant" 
-          tags={['Python', 'FastAPI', 'Scikit-Learn', 'Docker']}
-          description="Entwicklung einer ML-Pipeline für automatisierte Risikoprüfung in der Versicherungsbranche. Inklusive skalierbarer REST-API für Echtzeit-Vorhersagen und interaktivem Dashboard zur Modell-Performance-Überwachung."
-          link="#"
-        />
-        <ProjectCard 
-          title="Mini-CRM-System" 
-          tags={['Flutter', 'Dart', 'Firebase', 'Mobile App']}
-          description="Entwicklung einer mobilen CRM-Applikation zur Kundenverwaltung, Segmentierung und Interaktionshistorie. Fokus auf Skalierbarkeit, Benutzerfreundlichkeit und Echtzeit-Datensynchronisation."
-          link="#"
-        />
-        <ProjectCard 
-          title="Lagerverwaltungs-Tool" 
-          tags={['PHP', 'MySQL', 'JavaScript', 'Web']}
-          description="Webbasierte Anwendung zur Verwaltung von Lagerbeständen. Automatisierung von Bestellvorschlägen und Erstellung von KPI-Reports zur Effizienzsteigerung."
-          link="#"
-        />
+        {visible.map((p, i) => (
+          <ProjectCard key={p.title} project={p} isOpen={open === i} onToggle={() => setOpen(open === i ? null : i)} />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const Skills = () => {
+  const t = useTheme();
+  return (
+    <section className="px-6 md:px-8 py-10 md:py-16">
+      <SectionHeading eyebrow="Fähigkeiten & Kenntnisse">Skills & Tools</SectionHeading>
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {SKILLS.map((s) => (
+          <div key={s.group} className={`rounded-2xl border p-6 ${t.card}`}>
+            <h3 className={`text-lg font-serif mb-4 ${t.heading}`}>{s.group}</h3>
+            <div className="flex flex-wrap gap-2">
+              {s.items.map((i) => <Chip key={i}>{i}</Chip>)}
+            </div>
+          </div>
+        ))}
+        <div className={`rounded-2xl border p-6 ${t.card}`}>
+          <h3 className={`text-lg font-serif mb-4 ${t.heading}`}>Sprachen</h3>
+          <div className="space-y-3">
+            {LANGUAGES.map((l) => (
+              <div key={l.name} className="flex items-center justify-between">
+                <span className={t.muted}>{l.name}</span>
+                <span className={`font-mono text-sm ${t.accent}`}>{l.level}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -543,12 +754,12 @@ const Projects = () => {
 const Footer = () => {
   const { isDark } = useContext(AppContext);
   return (
-    <footer className={`px-8 py-12 border-t flex flex-col md:flex-row items-center justify-between text-sm transition-colors ${isDark ? 'border-white/5 text-neutral-500' : 'border-gray-200 text-gray-500'}`}>
-      <p>© {new Date().getFullYear()} Arnold Dogmo. Alle Rechte vorbehalten.</p>
-      <div className="flex items-center gap-6 mt-4 md:mt-0">
-        <a href="mailto:teudogmo@gmail.com" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>Email</a>
-        <a href="https://github.com/mrtaff23" target="_blank" rel="noreferrer" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>GitHub</a>
-        <a href="https://www.linkedin.com/in/arnolddogmo" target="_blank" rel="noreferrer" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>LinkedIn</a>
+    <footer className={`px-6 md:px-8 py-12 border-t flex flex-col md:flex-row items-center justify-between gap-4 text-sm transition-colors ${isDark ? 'border-white/5 text-neutral-500' : 'border-gray-200 text-gray-500'}`}>
+      <p>© {new Date().getFullYear()} {PROFILE.name}. Alle Rechte vorbehalten.</p>
+      <div className="flex items-center gap-6">
+        <a href={`mailto:${PROFILE.email}`} className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>E-Mail</a>
+        <a href={PROFILE.github} target="_blank" rel="noreferrer" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>GitHub</a>
+        <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className={`transition-colors ${isDark ? 'hover:text-white' : 'hover:text-gray-900'}`}>LinkedIn</a>
       </div>
     </footer>
   );
@@ -557,7 +768,7 @@ const Footer = () => {
 export default function PortfolioApp() {
   const [isDark, setIsDark] = useState(true);
   const [currentPage, setCurrentPage] = useState('home');
-  
+
   const toggleTheme = () => setIsDark(!isDark);
 
   useEffect(() => {
@@ -572,12 +783,18 @@ export default function PortfolioApp() {
     case 'projects':
       content = <Projects />;
       break;
+    case 'skills':
+      content = <Skills />;
+      break;
     case 'home':
     default:
       content = (
         <>
           <Hero />
           <Stats />
+          <FeaturedProjects />
+          <Playground />
+          <ContactCta />
         </>
       );
       break;
@@ -588,7 +805,7 @@ export default function PortfolioApp() {
       <div className={`min-h-screen font-sans transition-colors duration-300 selection:bg-teal-500/30 ${isDark ? 'bg-[#0a0a0a] text-gray-200' : 'bg-gray-50 text-gray-800'}`}>
         <div className="max-w-[1400px] mx-auto flex flex-col min-h-screen">
           <Navbar />
-          <main className="flex-grow animate-[fadeIn_0.5s_ease-out]">
+          <main key={currentPage} className="flex-grow animate-[fadeIn_0.5s_ease-out]">
             {content}
           </main>
           <Footer />
