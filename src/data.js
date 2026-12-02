@@ -4,7 +4,7 @@ import lounge from './assets/arnold-lounge.jpg';
 
 export const PROFILE = {
   name: 'Arnold Dogmo',
-  role: 'Wirtschaftsinformatik-Student · Ziel: ML Engineer',
+  role: 'Wirtschaftsinformatik-Student · Ziel: ML/AI Engineer',
   location: 'Worms, Deutschland',
   email: 'teudogmo@gmail.com',
   github: 'https://github.com/mrtaff23',
@@ -19,8 +19,8 @@ export const PROFILE = {
 
 export const EXPERIENCE = [
   {
-    period: 'März 2026 – heute',
-    title: 'IT & Automation Intern – Smart Connected Factory',
+    period: 'Okt 2026 – heute',
+    title: 'IT & Automation Intern – Facility Engineering',
     org: 'John Deere, Mannheim',
     points: [
       'Entwicklung maßgeschneiderter Applikationen und automatisierter Workflows (Power Apps, Power Automate) zur gezielten Digitalisierung der Abteilung.',
@@ -28,7 +28,7 @@ export const EXPERIENCE = [
     ],
   },
   {
-    period: 'März 2026 – heute',
+    period: 'März 2026 – August 2026',
     title: 'IT Business Analyst Intern – HR Digitalization',
     org: 'John Deere, Mannheim',
     points: [
