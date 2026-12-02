@@ -442,7 +442,7 @@ const Hero = () => {
           <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
             <div className="text-xs font-mono uppercase tracking-widest text-teal-300 mb-1">Aktuell</div>
             <div className="font-serif text-xl">IT & Automation Intern</div>
-            <div className="text-sm text-white/80">John Deere · Smart Connected Factory</div>
+            <div className="text-sm text-white/80">John Deere · Facility Engineering</div>
           </div>
         </div>
       </div>
@@ -466,7 +466,7 @@ const Stats = () => (
     <StatsCard label="Projekte" value={PROJECTS.length} subtitle="KI, Data, Mobile & Web" />
     <StatsCard label="Praxis" value="John Deere" subtitle="2 Rollen seit März 2026" />
     <StatsCard label="Sprachen" value="3 × C1" subtitle="Deutsch, Englisch, Französisch" />
-    <StatsCard label="Ziel" value="ML Engineer" subtitle="LLMs & Agentic AI" />
+    <StatsCard label="Ziel" value="ML/AI Engineer" subtitle="LLMs & Agentic AI" />
   </section>
 );
 
